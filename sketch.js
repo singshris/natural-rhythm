@@ -53,7 +53,7 @@ function makeVid(src) {
   v.hide();
   v.elt.muted = true;
   v.elt.playsInline = true;
-  v.elt.loop = true;
+  v.elt.loop = false;
   return v;
 }
 
@@ -96,16 +96,21 @@ function setup() {
     trailStarted[currentMode] = false;
     updateCount();
   });
-  document.getElementById('toggleVid').addEventListener('click', e => {
-    showVideo = !showVideo;
-    e.target.textContent = showVideo ? 'Hide video' : 'Show video';
-  });
+  document.getElementById('toggleVid').addEventListener('click', () => setShowVideo(!showVideo));
   document.getElementById('saveBtn').addEventListener('click', () => saveCanvas('nature-study', 'png'));
   document.getElementById('sens').addEventListener('input', e => { userSens = +e.target.value; });
   document.getElementById('size').addEventListener('input', e => { userSize = +e.target.value; });
   document.querySelectorAll('.mode-tab').forEach(btn => {
-    btn.addEventListener('click', () => setMode(btn.dataset.mode));
+    btn.addEventListener('click', () => {
+      cycleIdx = CYCLE_MODES.indexOf(btn.dataset.mode);
+      cyclePlayCount = 0;
+      clearTimeout(cycleTimer);
+      setShowVideo(false);
+      setMode(btn.dataset.mode);
+    });
   });
+
+  initCycle();
 }
 
 function setMode(m) {
@@ -131,6 +136,52 @@ function draw() {
   if (currentMode === 'shadow') stepShadow();
   if (currentMode === 'swing')  stepSwing();
   if (frameCount % 6 === 0) updateCount();
+}
+
+// ─── Auto-cycle ───────────────────────────────────────────────────────────────
+const CYCLE_MODES  = ['water', 'shadow', 'swing'];
+const REVEAL_MS    = 3000;
+let cycleIdx       = 0;
+let cyclePlayCount = 0;
+let cycleTimer     = null;
+
+function setShowVideo(on) {
+  showVideo = on;
+  const btn = document.getElementById('toggleVid');
+  if (btn) btn.textContent = on ? 'Hide video' : 'Show video';
+}
+
+function onVidEnded(e) {
+  const av = activeVid();
+  if (!av || av.elt !== e.target) return;
+  cyclePlayCount++;
+
+  if (cyclePlayCount === 1) {
+    // Between plays: briefly show the underlying video
+    setShowVideo(true);
+    clearTimeout(cycleTimer);
+    cycleTimer = setTimeout(() => {
+      setShowVideo(false);
+      av.elt.currentTime = 0;
+      av.elt.play().catch(() => {});
+    }, REVEAL_MS);
+  } else {
+    // Both plays done: advance to next mode
+    clearTimeout(cycleTimer);
+    cyclePlayCount = 0;
+    setShowVideo(false);
+    cycleIdx = (cycleIdx + 1) % CYCLE_MODES.length;
+    const nextMode = CYCLE_MODES[cycleIdx];
+    const nextVid  = { water: vidWater, shadow: vidShadow, swing: vidSwing }[nextMode];
+    nextVid.elt.currentTime = 0;
+    setMode(nextMode);
+  }
+}
+
+function initCycle() {
+  [vidWater, vidShadow, vidSwing].forEach(v => {
+    v.elt.addEventListener('ended', onVidEnded);
+  });
 }
 
 // ─── Count ────────────────────────────────────────────────────────────────────
