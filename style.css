@@ -30,16 +30,6 @@ body {
   margin: 0 auto;
 }
 
-header {
-  display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: 24px;
-  padding-bottom: 16px;
-  border-bottom: 1px solid var(--line);
-  margin-bottom: 28px;
-}
-
 h1 {
   font-family: 'Fraunces', serif;
   font-weight: 300;
@@ -61,12 +51,18 @@ h1 em {
   text-align: right;
 }
 
-.stage {
+.viewer {
+  display: flex;
+  gap: 36px;
+  justify-content: center;
+  align-items: flex-start;
+}
+
+.stage,
+.ref-video-wrap {
   position: relative;
-  width: 100%;
+  width: min(calc(50% - 8px), calc(78vh * 9 / 16));
   aspect-ratio: 9 / 16;
-  max-height: 78vh;
-  margin: 0 auto;
   background: #000;
   overflow: hidden;
   border-radius: 2px;
@@ -74,6 +70,26 @@ h1 em {
     0 1px 0 rgba(255,255,255,0.5) inset,
     0 20px 60px -20px rgba(26, 31, 26, 0.35),
     0 4px 12px -4px rgba(26, 31, 26, 0.2);
+}
+
+#refVid {
+  width: 100%;
+  height: 100%;
+  display: block;
+  object-fit: cover;
+}
+
+.ref-label {
+  position: absolute;
+  bottom: 10px;
+  left: 50%;
+  transform: translateX(-50%);
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 10px;
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+  color: rgba(255,255,255,0.45);
+  pointer-events: none;
 }
 
 .stage canvas {
@@ -137,24 +153,6 @@ input[type=range] {
   width: 110px;
 }
 
-.legend {
-  margin-top: 22px;
-  padding-top: 18px;
-  border-top: 1px solid var(--line);
-  font-size: 14px;
-  line-height: 1.55;
-  color: var(--ink);
-  max-width: 65ch;
-}
-.legend em { color: var(--rust); font-style: italic; }
-.legend code {
-  font-family: 'JetBrains Mono', monospace;
-  font-size: 12px;
-  background: rgba(26,31,26,0.06);
-  padding: 1px 6px;
-  border-radius: 2px;
-}
-
 .stat {
   display: inline-flex;
   align-items: center;
@@ -197,4 +195,4 @@ input[type=range] {
 .mode-tab.active { background: var(--ink); color: var(--paper); border-color: var(--ink); }
 .mode-tab[data-mode="water"].active  { background: #f07030; border-color: #f07030; }
 .mode-tab[data-mode="shadow"].active { background: #5b6e4a; border-color: #5b6e4a; }
-.mode-tab[data-mode="leaves"].active { background: #b8593a; border-color: #b8593a; }
+.mode-tab[data-mode="swing"].active  { background: #4a7fa5; border-color: #4a7fa5; }

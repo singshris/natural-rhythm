@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Swaying Leaves — Arc Trails</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="wrap">
+
+  <div class="mode-tabs">
+    <button class="mode-tab active" data-mode="water">Water</button>
+    <button class="mode-tab" data-mode="shadow">Shadow</button>
+    <button class="mode-tab" data-mode="swing">Swing</button>
+  </div>
+
+  <div class="viewer">
+    <div class="stage" id="stage"></div>
+    <div class="ref-video-wrap">
+      <video id="refVid" muted playsinline loop></video>
+      <span class="ref-label">reference</span>
+    </div>
+  </div>
+
+  <div class="controls">
+    <button id="clearBtn">Clear</button>
+    <button id="toggleVid" class="ghost">Hide video</button>
+    <button id="saveBtn" class="ghost">Save PNG</button>
+    <div class="slider-group">
+      <label for="sens">Sensitivity</label>
+      <input type="range" id="sens" min="5" max="60" value="28">
+    </div>
+    <div class="slider-group">
+      <label for="size">Size</label>
+      <input type="range" id="size" min="4" max="40" value="14">
+    </div>
+    <div class="stat"><span class="dot"></span><span id="count">0 circles</span></div>
+  </div>
+</div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/p5.js/1.9.4/p5.min.js"></script>
+<script src="water.js"></script>
+<script src="shadow.js"></script>
+<script src="swing.js"></script>
+<script src="sketch.js"></script>
+
+</body>
+</html>
