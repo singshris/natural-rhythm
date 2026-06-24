@@ -1,5 +1,6 @@
 // ─── WATER ────────────────────────────────────────────────────────────────────
-const WATER_SAMPLE = 40;
+const WATER_SAMPLE      = 40;
+const WATER_MAX_PER_FRAME = 14;
 
 const WATER_PALETTE = [
   '#f4a8c1','#f4a3b5','#f39ea9','#f39a9d','#f29591',
@@ -50,7 +51,7 @@ function detectWater() {
   const indices = Array.from({length: cur.length}, (_, i) => i);
   partialShuffle(indices);
   let spawned = 0;
-  for (let i = 0; i < indices.length && spawned < MAX_PER_FRAME.water; i++) {
+  for (let i = 0; i < indices.length && spawned < WATER_MAX_PER_FRAME; i++) {
     const idx = indices[i];
     const gy = (idx / cols) | 0;
     const cy = rect.y + gy * WATER_SAMPLE * sy;

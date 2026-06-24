@@ -1,7 +1,6 @@
 // ─── Config ───────────────────────────────────────────────────────────────────
 
 const CROP_TOP  = 150;
-const MAX_PER_FRAME = { water: 14, shadow: 8, swing: 8 };
 
 // ─── State ────────────────────────────────────────────────────────────────────
 let currentMode = 'water';
@@ -46,15 +45,6 @@ function tickFade(arr, maxTrail, fadeStep, key) {
   if (arr.length > maxTrail * 4) arr.splice(0, arr.length - maxTrail * 4);
 }
 
-function polygon(x, y, r, sides) {
-  beginShape();
-  for (let i = 0; i < sides; i++) {
-    const a = TWO_PI * i / sides - HALF_PI;
-    vertex(x + cos(a) * r, y + sin(a) * r);
-  }
-  endShape(CLOSE);
-}
-
 // ─── Video helpers ────────────────────────────────────────────────────────────
 function makeVid(src) {
   const v = createVideo([src], function() {
@@ -88,8 +78,7 @@ function updateRefVid(mode) {
 // ─── Setup ────────────────────────────────────────────────────────────────────
 function setup() {
   createCanvas(1080/2, 1920/2).parent('stage');
-  pixelDensity(1);
-  background(0);
+//   background(0);
   vidWater  = makeVid('water.MOV');
   vidShadow = makeVid('shadow.MOV');
   vidSwing  = makeVid('swing.MOV');
@@ -132,7 +121,6 @@ function setMode(m) {
 // ─── Draw ─────────────────────────────────────────────────────────────────────
 function draw() {
   const av = activeVid();
-  background(0);
   if (showVideo && av && av.elt.readyState >= 2) {
     const r = vidRect();
     image(av, r.x, r.y, r.w, r.h);
