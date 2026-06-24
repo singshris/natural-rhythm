@@ -1,5 +1,13 @@
 @import url('https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300;0,9..144,500;1,9..144,300&family=JetBrains+Mono:wght@400;500&display=swap');
 
+@font-face {
+  font-family: 'Director';
+  src: url('Director-Light.woff2') format('woff2'),
+       url('Director-Light.woff') format('woff');
+  font-weight: 300;
+  font-style: normal;
+}
+
 :root {
   --ink: #1a1f1a;
   --paper: #f3efe6;
@@ -12,7 +20,7 @@
 
 html, body {
   background: var(--ink);
-  color: var(--ink);
+  color: var(--paper);
   font-family: 'Fraunces', serif;
   min-height: 100vh;
   overflow-x: hidden;
@@ -22,11 +30,13 @@ body {
   /* background-image:
     radial-gradient(circle at 20% 10%, rgba(184, 89, 58, 0.04) 0%, transparent 50%),
     radial-gradient(circle at 80% 90%, rgba(91, 110, 74, 0.05) 0%, transparent 50%); */
-  padding: 32px 24px 48px;
+  padding: 100px 80px;
+  overflow: hidden;
+  height: 100vh;
 }
 
 .wrap {
-  max-width: 1100px;
+  max-width: 100%;
   margin: 0 auto;
 }
 
@@ -51,10 +61,39 @@ h1 em {
   text-align: right;
 }
 
+.layout {
+  display: flex;
+  justify-content: space-between;
+  align-items: stretch;
+}
+
+.piece-info {
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  max-width: 22ch;
+}
+
 .viewer {
   display: flex;
-  justify-content: space-evenly;
+  justify-content: center;
   align-items: center;
+  gap: 60px;
+}
+
+.sidebar {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+
+.sidebar .controls {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 12px;
+  margin-top: 0;
+
 }
 
 .stage,
@@ -62,7 +101,7 @@ h1 em {
   position: relative;
   width: calc(78vh * 9 / 16);
   aspect-ratio: 9 / 16;
-  background: #000;
+  background: var(--ink);
 }
 
 .ref-video-wrap {
@@ -76,6 +115,31 @@ h1 em {
   object-fit: cover;
   transform: translateZ(0);
   backface-visibility: hidden;
+}
+
+
+.piece-title {
+  font-family: 'Director', serif;
+  font-size: 20px;
+  letter-spacing: -0.01em;
+  line-height: 1.1;
+  color: var(--paper);
+  margin-bottom: 24px;
+  white-space: nowrap;
+}
+
+.piece-title em {
+  font-style: italic;
+  color: var(--paper);
+}
+
+.piece-desc {
+  font-family: 'Director', serif;
+  font-size: 14px;
+  line-height: 1.2;
+  color: var(--paper);
+  opacity: 0.6;
+  width: 36ch;
 }
 
 .ref-label {
@@ -126,6 +190,11 @@ button:hover {
   background: var(--rust);
   transform: translateY(-1px);
 }
+#clearBtn {
+  background: var(--paper);
+  color: var(--ink);
+}
+
 button.ghost {
   background: transparent;
   color: var(--ink);
@@ -137,6 +206,7 @@ button.ghost:hover {
 }
 
 .slider-group {
+  opacity: 0;
   display: flex;
   align-items: center;
   gap: 10px;
@@ -152,11 +222,17 @@ input[type=range] {
   width: 110px;
 }
 
+.stat-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: 12px;
+}
+
 .stat {
   display: inline-flex;
-  align-items: center;
+  justify-content: space-between;
   gap: 8px;
-  margin-left: auto;
   font-family: 'JetBrains Mono', monospace;
   font-size: 11px;
   color: var(--moss);
@@ -175,7 +251,6 @@ input[type=range] {
 .mode-tabs {
   display: flex;
   gap: 4px;
-  margin-bottom: 18px;
 }
 .mode-tab {
   font-family: 'JetBrains Mono', monospace;
@@ -184,7 +259,7 @@ input[type=range] {
   text-transform: uppercase;
   padding: 8px 16px;
   background: transparent;
-  color: var(--ink);
+  color: var(--paper);
   border: 1px solid var(--line);
   border-radius: 1px;
   cursor: pointer;

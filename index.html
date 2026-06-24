@@ -7,34 +7,48 @@
 </head>
 <body>
 <div class="wrap">
+  <div class="layout">
 
-  <div class="mode-tabs">
-    <button class="mode-tab active" data-mode="water">Water</button>
-    <button class="mode-tab" data-mode="shadow">Shadow</button>
-    <button class="mode-tab" data-mode="swing">Swing</button>
-  </div>
+    <!-- Left: title + description, bottom-aligned -->
+    <div class="piece-info">
+      <h2 class="piece-title">It's in your nature</h2>
+      <p class="piece-desc">Exacting visual harmony has been the noblest pursuit, for artists highly-pursued. What if we only had to look to our immediate environment for compositional cues? With nature and other natural phenomena acting as algorithms that instruct our drawing tools, We hand over the reins to the original composers of absolute harmony, opting out of the artificial in favor of the natural. And order is restored.</p>
+    </div>
 
-  <div class="viewer">
-    <div class="stage" id="stage"></div>
-    <div class="ref-video-wrap">
-      <video id="refVid" muted playsinline loop></video>
-      <span class="ref-label">reference</span>
+    <!-- Center: canvas + reference video, untouched -->
+    <div class="viewer">
+      <div class="stage" id="stage"></div>
+      <div class="ref-video-wrap">
+        <video id="refVid" muted playsinline loop></video>
+        <span class="ref-label">reference</span>
+      </div>
     </div>
-  </div>
 
-  <div class="controls">
-    <button id="clearBtn">Clear</button>
-    <button id="toggleVid" class="ghost">Show video</button>
-    <button id="saveBtn" class="ghost">Save PNG</button>
-    <div class="slider-group">
-      <label for="sens">Sensitivity</label>
-      <input type="range" id="sens" min="5" max="60" value="28">
+    <!-- Right: mode-tabs pinned top, controls pinned bottom -->
+    <div class="sidebar">
+      <div class="mode-tabs">
+        <button class="mode-tab active" data-mode="water">Water</button>
+        <button class="mode-tab" data-mode="shadow">Shadow</button>
+        <button class="mode-tab" data-mode="swing">Swing</button>
+      </div>
+      <div class="controls">
+        <button id="toggleVid" class="ghost">Show video</button>
+        <button id="saveBtn" class="ghost">Save PNG</button>
+        <div class="slider-group">
+          <label for="sens">Sensitivity</label>
+          <input type="range" id="sens" min="5" max="60" value="28">
+        </div>
+        <div class="slider-group">
+          <label for="size">Size</label>
+          <input type="range" id="size" min="4" max="40" value="14">
+        </div>
+        <div class="stat-row">
+          <button id="clearBtn">Clear</button>
+          <div class="stat"><span class="dot"></span><span id="count">0 circles</span></div>
+        </div>
+      </div>
     </div>
-    <div class="slider-group">
-      <label for="size">Size</label>
-      <input type="range" id="size" min="4" max="40" value="14">
-    </div>
-    <div class="stat"><span class="dot"></span><span id="count">0 circles</span></div>
+
   </div>
 </div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/p5.js/1.9.4/p5.min.js"></script>
