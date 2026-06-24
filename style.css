@@ -11,7 +11,7 @@
 * { box-sizing: border-box; margin: 0; padding: 0; }
 
 html, body {
-  background: var(--paper);
+  background: var(--ink);
   color: var(--ink);
   font-family: 'Fraunces', serif;
   min-height: 100vh;
@@ -19,9 +19,9 @@ html, body {
 }
 
 body {
-  background-image:
+  /* background-image:
     radial-gradient(circle at 20% 10%, rgba(184, 89, 58, 0.04) 0%, transparent 50%),
-    radial-gradient(circle at 80% 90%, rgba(91, 110, 74, 0.05) 0%, transparent 50%);
+    radial-gradient(circle at 80% 90%, rgba(91, 110, 74, 0.05) 0%, transparent 50%); */
   padding: 32px 24px 48px;
 }
 
@@ -53,23 +53,20 @@ h1 em {
 
 .viewer {
   display: flex;
-  gap: 36px;
-  justify-content: center;
-  align-items: flex-start;
+  justify-content: space-evenly;
+  align-items: center;
 }
 
 .stage,
 .ref-video-wrap {
   position: relative;
-  width: min(calc(50% - 8px), calc(78vh * 9 / 16));
+  width: calc(78vh * 9 / 16);
   aspect-ratio: 9 / 16;
   background: #000;
-  overflow: hidden;
-  border-radius: 2px;
-  box-shadow:
-    0 1px 0 rgba(255,255,255,0.5) inset,
-    0 20px 60px -20px rgba(26, 31, 26, 0.35),
-    0 4px 12px -4px rgba(26, 31, 26, 0.2);
+}
+
+.ref-video-wrap {
+  contain: strict;
 }
 
 #refVid {
@@ -77,6 +74,8 @@ h1 em {
   height: 100%;
   display: block;
   object-fit: cover;
+  transform: translateZ(0);
+  backface-visibility: hidden;
 }
 
 .ref-label {

@@ -13,7 +13,7 @@ let userSens  = 28;
 let userSize  = 14;
 let refVid;
 
-const VID_SRCS = { water: 'water.MOV', shadow: 'shadow.MOV', swing: 'swing.MOV' };
+const VID_SRCS = { water: 'water.mp4', shadow: 'shadow.mp4', swing: 'swing.mp4' };
 
 // ─── Helpers ──────────────────────────────────────────────────────────────────
 function hexToRgb(h) {
@@ -78,11 +78,11 @@ function updateRefVid(mode) {
 // ─── Setup ────────────────────────────────────────────────────────────────────
 function setup() {
   createCanvas(1080/2, 1920/2).parent('stage');
+  frameRate(30);
 //   background(0);
-  vidWater  = makeVid('water.MOV');
-  vidShadow = makeVid('shadow.MOV');
-  vidSwing  = makeVid('swing.MOV');
-
+  vidWater  = makeVid('water.mp4');
+  vidShadow = makeVid('shadow.mp4');
+  vidSwing  = makeVid('swing.mp4');
   refVid = document.getElementById('refVid');
   updateRefVid(currentMode);
 
