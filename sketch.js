@@ -154,19 +154,18 @@ function setShowVideo(on) {
 function onVidEnded(e) {
   const av = activeVid();
   if (!av || av.elt !== e.target) return;
+
   cyclePlayCount++;
 
   if (cyclePlayCount === 1) {
-    // Between plays: briefly show the underlying video
+    // Restart immediately — no pause — then show the toggle overlay briefly
+    av.elt.currentTime = 0;
+    av.elt.play().catch(() => {});
     setShowVideo(true);
     clearTimeout(cycleTimer);
-    cycleTimer = setTimeout(() => {
-      setShowVideo(false);
-      av.elt.currentTime = 0;
-      av.elt.play().catch(() => {});
-    }, REVEAL_MS);
+    cycleTimer = setTimeout(() => setShowVideo(false), REVEAL_MS);
   } else {
-    // Both plays done: advance to next mode
+    // Second play done: advance mode seamlessly
     clearTimeout(cycleTimer);
     cyclePlayCount = 0;
     setShowVideo(false);
