@@ -8,14 +8,18 @@ const SHADOW_PALETTE = [
   [80,  70,  90 ],
 ];
 
-const SHADOW_MAX_TRAIL = 250;
-const SHADOW_FADE      = 2.0;
-const SHADOW_DARK      = 90;
-
-let shadowShapes = [];
-let prevShadow   = null;
+const SHADOW_DARK      = 40;
+const SHADOW_SAMPLE = 20;
+let shadowShapes  = [];
+let prevShadow    = null;
+let shadowLastT   = -1;
 
 function stepShadow() {
+  // Clear shapes when the video loops back to the start
+  const t = vidShadow ? vidShadow.elt.currentTime : -1;
+  if (shadowLastT > 0 && t < shadowLastT - 0.5) shadowShapes.length = 0;
+  shadowLastT = t;
+
   detectShadow();
   noStroke();
   for (const s of shadowShapes) {
@@ -23,13 +27,12 @@ function stepShadow() {
     s.vx += rnd(-0.12, 0.12); s.vy += rnd(-0.12, 0.12);
     s.vx = constrain(s.vx, -1.2, 1.2);
     s.vy = constrain(s.vy, -1.2, 1.2);
-    fill(s.cr, s.cg, s.cb, s.alpha);
+    fill(s.cr, s.cg, s.cb);
     if      (s.type === 0) ellipse(s.x, s.y, s.r * 2, s.r * 2);
     else if (s.type === 1) { rectMode(CENTER); rect(s.x, s.y, s.r * 1.8, s.r * 1.8); rectMode(CORNER); }
     else if (s.type === 2) polygon(s.x, s.y, s.r, 5);
     else                   polygon(s.x, s.y, s.r, 8);
   }
-  tickFade(shadowShapes, SHADOW_MAX_TRAIL, SHADOW_FADE, 'shadow');
 }
 
 function detectShadow() {
@@ -40,11 +43,11 @@ function detectShadow() {
   const vw = vid.width, vh = vid.height;
   if (!vw || !vh) return;
 
-  const cols = Math.floor(vw / SAMPLE), rows = Math.floor(vh / SAMPLE);
+  const cols = Math.floor(vw / SHADOW_SAMPLE), rows = Math.floor(vh / SHADOW_SAMPLE);
   const cur = new Float32Array(cols * rows);
   for (let gy = 0; gy < rows; gy++) {
     for (let gx = 0; gx < cols; gx++) {
-      const i4 = ((gy * SAMPLE) * vw + gx * SAMPLE) * 4;
+      const i4 = ((gy * SHADOW_SAMPLE) * vw + gx * SHADOW_SAMPLE) * 4;
       cur[gy * cols + gx] = vid.pixels[i4]*0.299 + vid.pixels[i4+1]*0.587 + vid.pixels[i4+2]*0.114;
     }
   }
@@ -67,7 +70,7 @@ function detectShadow() {
         const c = SHADOW_PALETTE[rndi(0, SHADOW_PALETTE.length)];
         const spd = rnd(0.2, 0.8), ang = rnd(0, Math.PI * 2);
         shadowShapes.push({
-          x: rect.x + gx * SAMPLE * sx, y: rect.y + gy * SAMPLE * sy,
+          x: rect.x + gx * SHADOW_SAMPLE * sx, y: rect.y + gy * SHADOW_SAMPLE * sy,
           vx: Math.cos(ang) * spd, vy: Math.sin(ang) * spd,
           type, r, cr: c[0], cg: c[1], cb: c[2], alpha: 255
         });

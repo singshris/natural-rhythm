@@ -1,5 +1,5 @@
 // ─── Config ───────────────────────────────────────────────────────────────────
-const SAMPLE    = 8;
+
 const CROP_TOP  = 150;
 const MAX_PER_FRAME = { water: 14, shadow: 8, swing: 8 };
 
@@ -90,7 +90,6 @@ function setup() {
   createCanvas(1080/2, 1920/2).parent('stage');
   pixelDensity(1);
   background(0);
-
   vidWater  = makeVid('water.MOV');
   vidShadow = makeVid('shadow.MOV');
   vidSwing  = makeVid('swing.MOV');

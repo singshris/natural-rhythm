@@ -1,21 +1,37 @@
-// ─── SWING ────────────────────────────────────────────────────────────────────
-const SWING_MAX_TRAIL = 180;
-const SWING_FADE      = 2.5;
-const SWING_THRESH    = 50;
-
-let swingShapes    = [];
+// ─── SWING ───────────────────────────────────────────────────────────────────
+const SWING_THRESH      = 50;    // frame-diff threshold
+const SWING_DARK_THRESH = 80;    // max luminance to qualify as the black seat
+const SWING_TRAIL_MAX   = 100;   // max trail positions
+const SWING_SAMPLE = 40;
+let swingShapes    = [];   // length kept in sync with trail for count / clear
 let prevLeaves     = null;
 let prevLeafMotion = null;
 
+let swingTrail = [];   // {x, y} centroid positions in p5 canvas coordinates
+
 function stepSwing() {
+  // Honour the clear button: if swingShapes was zeroed externally, wipe trail
+  if (swingShapes.length === 0) swingTrail.length = 0;
+
   detectSwing();
-  noFill();
-  for (const s of swingShapes) {
-    stroke(s.cr, s.cg, s.cb, s.alpha);
-    strokeWeight(s.weight);
-    arc(s.x, s.y, s.r * 2, s.r * 2, s.startA, s.startA + s.sweep);
+
+  noStroke();
+  for (let i = 0; i < swingTrail.length; i++) {
+    const pos = swingTrail[i];
+    const sz  = (3 * i) / 2;   // grows with trail age
+
+    // RGB equivalents of HSB(250→300, 100%, 100%):
+    //   HSB 250° → RGB(43,  0, 255)  blue-violet  (oldest, i=0)
+    //   HSB 300° → RGB(255, 0, 255)  magenta      (newest, i=max)
+    const n     = Math.max(swingTrail.length - 1, 1);
+    const cr    = Math.round(map(i, 0, n, 43, 255));
+    const alpha = map(i, 0, n, 80, 220);
+    fill(cr, 0, 255, alpha);
+    ellipse(pos.x, pos.y, sz, sz);
   }
-  tickFade(swingShapes, SWING_MAX_TRAIL, SWING_FADE, 'swing');
+
+  // Keep swingShapes.length in sync so count display reflects trail length
+  swingShapes.length = swingTrail.length;
 }
 
 function detectSwing() {
@@ -26,65 +42,50 @@ function detectSwing() {
   const vw = vid.width, vh = vid.height;
   if (!vw || !vh) return;
 
-  const cols = Math.floor(vw / SAMPLE), rows = Math.floor(vh / SAMPLE);
-  const cur = new Uint8Array(cols * rows);
+  const cols = Math.floor(vw / SWING_SAMPLE);
+  const rows = Math.floor(vh / SWING_SAMPLE);
+  const cur  = new Uint8Array(cols * rows);
+
   for (let gy = 0; gy < rows; gy++) {
     for (let gx = 0; gx < cols; gx++) {
-      const i4 = ((gy * SAMPLE) * vw + gx * SAMPLE) * 4;
-      cur[gy * cols + gx] = (vid.pixels[i4]*0.299 + vid.pixels[i4+1]*0.587 + vid.pixels[i4+2]*0.114) | 0;
+      const i4 = ((gy * SWING_SAMPLE) * vw + gx * SWING_SAMPLE) * 4;
+      cur[gy * cols + gx] =
+        (vid.pixels[i4] * 0.299 + vid.pixels[i4 + 1] * 0.587 + vid.pixels[i4 + 2] * 0.114) | 0;
     }
   }
+
   if (!prevLeaves || prevLeaves.length !== cur.length) { prevLeaves = cur; return; }
 
-  const rect = vidRect();
-  const sx = rect.w / vw, sy = rect.h / vh;
+  const rect   = vidRect();
+  const sx     = rect.w / vw;
+  const sy     = rect.h / vh;
   const thresh = map(userSens, 5, 60, SWING_THRESH + 20, SWING_THRESH - 15);
-  const indices = Array.from({length: cur.length}, (_, i) => i);
-  partialShuffle(indices);
+
   const motionMap = new Uint8Array(cols * rows);
-  let spawned = 0;
+  let sumX = 0, sumY = 0, count = 0;
 
-  for (let i = 0; i < indices.length && spawned < MAX_PER_FRAME.swing; i++) {
-    const idx = indices[i];
-    const diff = Math.abs(cur[idx] - prevLeaves[idx]);
-    if (diff > thresh) {
+  for (let idx = 0; idx < cur.length; idx++) {
+    const lum  = cur[idx];
+    const diff = Math.abs(lum - prevLeaves[idx]);
+
+    // Only accept pixels that are BOTH in motion AND dark (the black seat)
+    if (diff > thresh && lum < SWING_DARK_THRESH) {
       motionMap[idx] = 1;
-      const gx = idx % cols, gy = (idx / cols) | 0;
-      if (rect.y + gy * SAMPLE * sy < CROP_TOP+200) continue;
-
-      let dx = 0;
-      if (prevLeafMotion) {
-        for (const [dgx, dgy] of [[-1,-1],[-1,0],[-1,1],[0,-1],[0,1],[1,-1],[1,0],[1,1]]) {
-          const nx = gx + dgx, ny = gy + dgy;
-          if (nx >= 0 && nx < cols && ny >= 0 && ny < rows && prevLeafMotion[ny * cols + nx]) {
-            dx += gx - nx;
-          }
-        }
-      }
-
-      const mx = rect.x + gx * SAMPLE * sx;
-      const my = rect.y + gy * SAMPLE * sy;
-      const chainLen = userSize * 3 + rnd(userSize * 1.5, userSize * 4);
-      const tilt = dx !== 0 ? (dx / Math.abs(dx)) * rnd(0.08, 0.3) : rnd(-0.15, 0.15);
-      const sweep = PI / 6 + rnd(0, PI / 5);
-
-      const swingPal = [
-        [91,130,155],[70,110,145],[120,160,190],
-        [200,175,110],[215,190,140],
-        [85,108,80],[108,128,90]
-      ];
-      const c = swingPal[rndi(0, swingPal.length)];
-      swingShapes.push({
-        x: mx, y: my - chainLen,
-        r: chainLen,
-        startA: HALF_PI + tilt - sweep / 2,
-        sweep,
-        weight: 0.7 + (diff / 255) * 2.2,
-        cr: c[0], cg: c[1], cb: c[2], alpha: 255
-      });
-      spawned++;
+      const gx = idx % cols;
+      const gy = (idx / cols) | 0;
+      const cy = rect.y + gy * SWING_SAMPLE * sy;
+      if (cy < CROP_TOP) continue;
+      sumX += rect.x + gx * SWING_SAMPLE * sx;
+      sumY += cy;
+      count++;
     }
   }
-  prevLeaves = cur;
+
+  prevLeaves     = cur;
   prevLeafMotion = motionMap;
+
+  if (count > 0) {
+    swingTrail.push({ x: sumX / count, y: sumY / count });
+    if (swingTrail.length > SWING_TRAIL_MAX) swingTrail.shift();
+  }
 }
